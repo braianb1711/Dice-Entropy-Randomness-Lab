@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dice Entropy Randomness Lab</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="system-label">Physical entropy only</p>
+          <h1>Dice Entropy Randomness Lab</h1>
+          <p class="lede">
+            Generate numbers, words, dates, and picks from dice rolls you enter. The app uses hashing only after dice entropy has been collected; it does not use software-generated randomness as entropy.
+          </p>
+        </div>
+        <div class="status-card">
+          <span class="status-dot" aria-hidden="true"></span>
+          <strong id="poolSummary">No rolls collected</strong>
+          <span id="poolWarning">Enter physical dice rolls to begin.</span>
+        </div>
+      </section>
+
+      <section class="grid">
+        <aside class="panel entropy-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="system-label">Entropy collection</p>
+              <h2>Enter Dice Rolls</h2>
+            </div>
+            <button id="clearPool" class="icon-button" title="Clear entropy pool" aria-label="Clear entropy pool">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" /></svg>
+            </button>
+          </div>
+
+          <label class="field">
+            <span>Die type</span>
+            <select id="dieSides">
+              <option value="6">d6</option>
+              <option value="10">d10</option>
+              <option value="20">d20</option>
+              <option value="100">d100</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Rolls</span>
+            <textarea id="rollInput" rows="5" spellcheck="false" placeholder="3 6 1 2 5 4"></textarea>
+          </label>
+
+          <div class="button-row">
+            <button id="addRolls" class="primary-button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              Add Rolls
+            </button>
+            <button id="sampleRolls" class="secondary-button" title="Paste an example. These are not random and are for testing only.">
+              Demo input
+            </button>
+          </div>
+
+          <div class="meter" aria-label="Entropy strength meter">
+            <div id="meterBar"></div>
+          </div>
+
+          <dl class="metrics">
+            <div><dt>Rolls</dt><dd id="rollCount">0</dd></div>
+            <div><dt>Estimated entropy</dt><dd id="entropyBits">0.00 bits</dd></div>
+            <div><dt>Usable seed</dt><dd id="seedBytes">0 bytes</dd></div>
+          </dl>
+
+          <div class="analytics-card">
+            <div class="subheading">
+              <strong>Pool Analytics</strong>
+              <span id="poolGrade">cold</span>
+            </div>
+            <dl class="detail-list">
+              <div><dt>Sessions</dt><dd id="sessionCount">0</dd></div>
+              <div><dt>Longest run</dt><dd id="longestRun">0</dd></div>
+              <div><dt>Bits / roll</dt><dd id="bitsPerRoll">0.00</dd></div>
+              <div><dt>More for 128-bit seed</dt><dd id="rollsTo128">49 d6 rolls</dd></div>
+            </dl>
+            <div id="faceChart" class="face-chart"></div>
+          </div>
+
+          <div class="session-list">
+            <div class="subheading">
+              <strong>Sessions</strong>
+              <span id="latestSession">none</span>
+            </div>
+            <div id="sessionList"></div>
+          </div>
+
+          <div class="import-export">
+            <button id="exportPool" class="secondary-button">Export Pool</button>
+            <button id="importPool" class="secondary-button">Import Pool</button>
+          </div>
+        </aside>
+
+        <section class="panel generator-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="system-label">Output generation</p>
+              <h2>Generate</h2>
+            </div>
+            <select id="modeSelect" aria-label="Generator mode"></select>
+          </div>
+
+          <div id="modeFields" class="mode-fields"></div>
+
+          <div class="mode-stats">
+            <div>
+              <span>Domain size</span>
+              <strong id="domainSize">--</strong>
+            </div>
+            <div>
+              <span>Ideal bits</span>
+              <strong id="domainBits">--</strong>
+            </div>
+            <div>
+              <span>Suggested rolls</span>
+              <strong id="suggestedRolls">--</strong>
+            </div>
+          </div>
+
+          <div class="generation-options">
+            <label class="field compact">
+              <span>Batch count</span>
+              <input id="batchCount" type="number" min="1" max="100" value="1" />
+            </label>
+            <label class="check-row">
+              <input id="allowBatch" type="checkbox" />
+              <span>I consent to deterministic expansion for batch output.</span>
+            </label>
+            <label class="check-row">
+              <input id="keepPool" type="checkbox" />
+              <span>Keep entropy pool after generation for explicit reuse.</span>
+            </label>
+          </div>
+
+          <button id="generate" class="primary-button generate-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            Generate From Dice Entropy
+          </button>
+
+          <div class="results-shell">
+            <div class="result-toolbar">
+              <strong>Result</strong>
+              <div>
+                <button id="exportTxt" class="tiny-button">TXT</button>
+                <button id="exportJson" class="tiny-button">JSON</button>
+              </div>
+            </div>
+            <output id="resultOutput" class="result-output">No result yet.</output>
+          </div>
+
+          <div class="history-shell">
+            <div class="result-toolbar">
+              <strong>Generation History</strong>
+              <button id="clearHistory" class="tiny-button">Clear</button>
+            </div>
+            <div id="historyList" class="history-list">No generated values yet.</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel audit-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="system-label">Audit mode</p>
+            <h2>Deterministic Trace</h2>
+          </div>
+          <button id="copyAudit" class="secondary-button">Copy Audit</button>
+        </div>
+        <pre id="auditOutput">Audit data appears after entropy is collected or a result is generated.</pre>
+      </section>
+
+      <dialog id="poolDialog">
+        <form method="dialog" class="dialog-body">
+          <h2 id="dialogTitle">Pool data</h2>
+          <textarea id="poolText" rows="12" spellcheck="false"></textarea>
+          <div class="dialog-actions">
+            <button value="cancel" class="secondary-button">Close</button>
+            <button id="dialogApply" value="default" class="primary-button">Apply</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+
+    <script type="module" src="./src/app.mjs"></script>
+  </body>
+</html>
